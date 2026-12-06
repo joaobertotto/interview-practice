@@ -25,6 +25,7 @@ from pathlib import Path
 
 import bpy  # must come first: with the pip `bpy` module, bmesh only exists after bpy loads
 import bmesh
+from mathutils import Matrix
 
 UNIT_TO_METERS = {"m": 1.0, "cm": 0.01, "mm": 0.001, "in": 0.0254, "ft": 0.3048}
 
@@ -65,7 +66,13 @@ def load_spec(path: str) -> dict:
         if 2 * (m["leg_size"] + m["leg_inset"]) >= m[side]:
             raise SpecError(f"legs don't fit along the {side}: legs would overlap")
 
-    return {"id": spec.get("id", Path(path).stem), "unit": unit, **m}
+    # Optional style. "square" is the default so older specs keep working.
+    # For round legs, leg_size is the DIAMETER.
+    leg_style = spec.get("leg_style", "square")
+    if leg_style not in ("square", "round"):
+        raise SpecError(f"unknown leg_style {leg_style!r} (use 'square' or 'round')")
+
+    return {"id": spec.get("id", Path(path).stem), "unit": unit, "leg_style": leg_style, **m}
 
 
 # ---------------------------------------------------------------------------
@@ -92,6 +99,29 @@ def add_box(bm: bmesh.types.BMesh, min_xyz, max_xyz) -> None:
         bm.faces.new([v[i] for i in idx])
 
 
+def add_cylinder(bm: bmesh.types.BMesh, centre_xy, radius, z0, z1, segments=16) -> None:
+    """Add a vertical cylinder from height z0 to z1, centred at (x, y).
+
+    bmesh has no "cylinder", but a cone whose two radii are equal IS a
+    cylinder. create_cone builds it centred on the origin, so we pass a
+    matrix that moves it into place.
+    16 segments is a good balance: looks round at room scale, stays cheap
+    (each leg is ~60 triangles).
+    """
+    height = z1 - z0
+    x, y = centre_xy
+    bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,             # close the top and bottom (watertight)
+        segments=segments,
+        radius1=radius,            # bottom radius
+        radius2=radius,            # top radius (same -> cylinder)
+        depth=height,
+        # Move the cylinder's centre from (0, 0, 0) to the middle of the leg.
+        matrix=Matrix.Translation((x, y, z0 + height / 2)),
+    )
+
+
 def build_table(s: dict) -> bpy.types.Object:
     w, d, h = s["width"], s["depth"], s["height"]
     t, leg, inset = s["top_thickness"], s["leg_size"], s["leg_inset"]
@@ -109,9 +139,12 @@ def build_table(s: dict) -> bpy.types.Object:
             # Centre of this leg, pulled in from the edge by inset + half a leg.
             cx = sx * (w / 2 - inset - leg / 2)
             cy = sy * (d / 2 - inset - leg / 2)
-            add_box(bm,
-                    (cx - leg / 2, cy - leg / 2, 0.0),
-                    (cx + leg / 2, cy + leg / 2, h - t))
+            if s["leg_style"] == "round":
+                add_cylinder(bm, (cx, cy), radius=leg / 2, z0=0.0, z1=h - t)
+            else:
+                add_box(bm,
+                        (cx - leg / 2, cy - leg / 2, 0.0),
+                        (cx + leg / 2, cy + leg / 2, h - t))
 
     # Make normals consistent, then write the bmesh into a real Mesh datablock.
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)

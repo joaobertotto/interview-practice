@@ -1,0 +1,12 @@
+{
+  "id": "side-table-round-legs",
+  "type": "table",
+  "unit": "mm",
+  "width": 500,
+  "depth": 500,
+  "height": 550,
+  "top_thickness": 25,
+  "leg_size": 35,
+  "leg_inset": 30,
+  "leg_style": "round"
+}

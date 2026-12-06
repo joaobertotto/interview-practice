@@ -14,6 +14,8 @@ Checks:
   4. uvs          - texture coordinates exist (needed to apply materials)
   5. degenerate   - no zero-area triangles (they break shading and physics)
   6. winding      - every closed part has normals pointing outward
+  7. leg_contact  - (tables only) every leg reaches the floor AND the top,
+                    so nothing floats and nothing pokes through
 
 Axis reminder: glTF is Y-up, so width = X, HEIGHT = Y, depth = Z.
 """
@@ -113,6 +115,30 @@ def validate(spec_path: str, glb_path: str) -> dict:
         {"parts": len(parts), "inside_out_or_open": len(bad)},
         fix="Recalculate normals outward (Blender: Mesh > Normals > Recalculate Outside).",
     ))
+
+    # 7. Leg contact (tables only) ---------------------------------------
+    #    The tallest part is the top. Every other part is a leg, and a leg
+    #    must go from the floor (min Y = 0) to the underside of the top
+    #    (max Y = top's min Y). This catches floating legs, legs that are
+    #    too short, and legs that poke through the tabletop.
+    if spec.get("type") == "table" and len(parts) > 1:
+        top = max(parts, key=lambda p: p.bounds[1][1])        # highest max-Y
+        top_underside = top.bounds[0][1]
+        bad_legs = []
+        for i, p in enumerate(parts):
+            if p is top:
+                continue
+            leg_lo, leg_hi = p.bounds[0][1], p.bounds[1][1]
+            if abs(leg_lo) > TOLERANCE_M or abs(leg_hi - top_underside) > TOLERANCE_M:
+                bad_legs.append({"part": i, "bottom_y": round(float(leg_lo), 4),
+                                 "top_y": round(float(leg_hi), 4)})
+        results.append(check(
+            "leg_contact", not bad_legs,
+            {"legs_from_y": 0.0, "legs_to_y": round(float(top_underside), 4)},
+            {"legs": len(parts) - 1, "bad": bad_legs},
+            fix="Leg height must equal table height minus top thickness, "
+                "starting at the floor.",
+        ))
 
     return {
         "asset": Path(glb_path).name,

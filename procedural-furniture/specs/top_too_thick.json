@@ -1,0 +1,11 @@
+{
+  "id": "top-too-thick",
+  "type": "table",
+  "unit": "cm",
+  "width": 120,
+  "depth": 60,
+  "height": 40,
+  "top_thickness": 45,
+  "leg_size": 5,
+  "leg_inset": 3
+}
