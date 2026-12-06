@@ -1,0 +1,11 @@
+{
+  "id": "coffee-table-48in",
+  "type": "table",
+  "unit": "in",
+  "width": 48,
+  "depth": 24,
+  "height": 18,
+  "top_thickness": 1.5,
+  "leg_size": 2,
+  "leg_inset": 1
+}

@@ -1,0 +1,4 @@
+bpy        # Blender as a Python module (needs the Python version bpy targets; 3.13 for bpy 5.3)
+trimesh
+numpy
+networkx   # lets trimesh split a mesh into separate parts

@@ -17,3 +17,7 @@ python3 solutions/p1_parse_dimensions.py
 python3 solutions/p2_execution_order.py
 python3 solutions/p3_dedupe_products.py
 ```
+
+## Procedural furniture
+
+`procedural-furniture/` holds a JSON spec → headless Blender → GLB → validation pipeline. See its [README](procedural-furniture/README.md).

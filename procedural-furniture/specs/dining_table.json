@@ -1,0 +1,11 @@
+{
+  "id": "dining-table-180",
+  "type": "table",
+  "unit": "cm",
+  "width": 180,
+  "depth": 90,
+  "height": 75,
+  "top_thickness": 4,
+  "leg_size": 6,
+  "leg_inset": 5
+}

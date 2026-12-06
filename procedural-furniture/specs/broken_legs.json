@@ -1,0 +1,11 @@
+{
+  "id": "broken-legs",
+  "type": "table",
+  "unit": "cm",
+  "width": 60,
+  "depth": 60,
+  "height": 75,
+  "top_thickness": 4,
+  "leg_size": 40,
+  "leg_inset": 5
+}
