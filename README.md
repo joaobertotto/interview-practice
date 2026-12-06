@@ -21,3 +21,7 @@ python3 solutions/p3_dedupe_products.py
 ## Procedural furniture
 
 `procedural-furniture/` holds a JSON spec → headless Blender → GLB → validation pipeline. See its [README](procedural-furniture/README.md).
+
+## Database
+
+`database/` holds a schema for products, variants, listings, dimensions with source evidence, versioned assets and ingestion jobs, plus example queries (LEFT JOIN, upsert, provenance, GROUP BY/HAVING, window function, transaction, index plans). Run `python database/run_sql.py`.
